@@ -1,0 +1,5 @@
+pyotp
+cryptography
+pyautogui
+pyperclip
+pygetwindow
