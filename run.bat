@@ -1,35 +1,34 @@
 @echo off
-title Sophos VPN Auto-Connect
+title Sophos VPN Auto-Connect Launcher
 echo.
-echo  ====================================
-echo   Sophos VPN Auto-Connect Launcher
-echo  ====================================
+echo  =========================================
+echo   Sophos VPN Auto-Connect Web Dashboard
+echo  =========================================
 echo.
 
-:: Check if Python is available
-python --version >nul 2>&1
+:: Check if Node.js is available
+node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo  [ERROR] Python is not installed or not in PATH.
-    echo  Please install Python from https://python.org
+    echo  [ERROR] Node.js is not installed or not in PATH.
+    echo  Please install Node.js from https://nodejs.org
     pause
     exit /b 1
 )
 
-:: Check if venv exists, create if not
-if not exist "venv" (
-    echo  Creating virtual environment...
-    python -m venv venv
-    echo  Installing dependencies...
-    call venv\Scripts\activate.bat
-    pip install -r requirements.txt
-    echo.
-    echo  Setup complete!
-    echo.
-) else (
-    call venv\Scripts\activate.bat
+:: Check if dependencies are installed, install if missing
+if not exist "node_modules" (
+    echo  [Info] node_modules not found. Installing dependencies...
+    call npm install
 )
 
-:: Launch the GUI
-python gui_launcher.py
+:: Check if code is built, build if missing
+if not exist "dist" (
+    echo  [Info] Compiled code not found. Building project...
+    call npm run build
+)
+
+:: Launch the Web Dashboard
+echo  Starting local web server and launching dashboard...
+call npm run prod-gui
 
 pause

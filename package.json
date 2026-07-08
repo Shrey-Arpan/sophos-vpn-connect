@@ -1,0 +1,37 @@
+{
+  "name": "sophos-vpn-connect-ts",
+  "version": "1.0.0",
+  "description": "Secure Sophos VPN Auto-Connect tool written in TypeScript",
+  "main": "dist/cli.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/cli.ts",
+    "gui": "ts-node src/server.ts",
+    "cli": "ts-node src/cli.ts",
+    "prod-start": "node dist/cli.js",
+    "prod-gui": "node dist/server.js"
+  },
+  "keywords": [
+    "sophos",
+    "vpn",
+    "automation",
+    "typescript"
+  ],
+  "author": "Shrey-Arpan",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "open": "^8.4.2",
+    "otplib": "^12.0.1",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.11.24",
+    "@types/prompts": "^2.4.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

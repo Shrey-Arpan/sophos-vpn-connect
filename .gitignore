@@ -10,6 +10,10 @@ env/
 venv/
 ENV/
 
+# Node.js
+node_modules/
+dist/
+
 # IDEs and OS files
 .vscode/
 .idea/

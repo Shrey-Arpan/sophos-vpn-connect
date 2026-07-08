@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 Sophos VPN Auto-Connect Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-icon">🔐</span>
+        <div>
+          <h1>Sophos VPN</h1>
+          <p class="subtitle">Auto-Connect & Attendance Portal</p>
+        </div>
+      </div>
+      <button id="setupBtn" class="btn btn-secondary flex-center gap-2">
+        <span>⚙️</span> Configure
+      </button>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- Control Panel -->
+      <section class="dashboard-card status-card">
+        <div class="card-header">
+          <h2>Connection Status</h2>
+          <div id="statusIndicator" class="status-indicator disconnected">
+            <span class="dot"></span>
+            <span class="status-text">Disconnected</span>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-label">Active User</span>
+            <span id="infoUser" class="info-value">Not configured</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">VPN Target</span>
+            <span id="infoVpn" class="info-value">Remote Access</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Automation Mode</span>
+            <span id="infoMode" class="info-value">GUI</span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="connectBtn" class="btn btn-primary flex-center gap-2 w-full">
+            <span>⚡</span> Connect & Open Attendance
+          </button>
+          <button id="disconnectBtn" class="btn btn-danger flex-center gap-2 w-full" disabled>
+            <span>🔌</span> Disconnect
+          </button>
+        </div>
+      </section>
+
+      <!-- TOTP Panel -->
+      <section class="dashboard-card totp-card">
+        <div class="card-header">
+          <h2>Time-based OTP</h2>
+        </div>
+        
+        <div class="totp-display-container">
+          <div class="totp-code-wrapper">
+            <span id="totpCode" class="totp-code">------</span>
+            <button id="copyTotpBtn" class="copy-btn" title="Copy TOTP" disabled>📋</button>
+          </div>
+          
+          <div class="countdown-container">
+            <svg class="countdown-svg" viewBox="0 0 100 100">
+              <circle class="countdown-bg" cx="50" cy="50" r="45"></circle>
+              <circle id="countdownProgress" class="countdown-progress" cx="50" cy="50" r="45"></circle>
+            </svg>
+            <div id="countdownText" class="countdown-text">--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs Terminal -->
+      <section class="dashboard-card logs-card">
+        <div class="card-header">
+          <h2>Activity Log</h2>
+          <button id="clearLogsBtn" class="btn-text">Clear Logs</button>
+        </div>
+        <div class="terminal-body" id="logTerminal">
+          <div class="log-line system-msg">[System] Ready. Click connect to establish VPN tunnel.</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Sophos VPN Auto-Connect — Powered by Node.js & TypeScript</p>
+      <p id="abortTip" class="abort-tip hidden">⚠️ Move mouse to top-left corner of screen to abort GUI automation</p>
+    </footer>
+  </div>
+
+  <!-- Setup Modal Dialog -->
+  <div id="setupModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔧 Setup configuration</h2>
+        <button id="closeModalBtn" class="close-modal-btn">&times;</button>
+      </div>
+      <form id="setupForm" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="username">VPN Username</label>
+            <input type="text" id="username" required placeholder="e.g. shrey.arpan">
+          </div>
+          <div class="form-group">
+            <label for="password">VPN Password</label>
+            <input type="password" id="password" required placeholder="Your VPN password">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="totpSecret">
+            TOTP Secret Key (Base32)
+            <span class="label-hint">Leave blank to skip auto-generation</span>
+          </label>
+          <input type="text" id="totpSecret" placeholder="e.g. JBSWY3DPEHPK3PXP">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vpnName">VPN Name in Sophos</label>
+            <input type="text" id="vpnName" value="Remote Access">
+          </div>
+          <div class="form-group">
+            <label for="mode">Automation Mode</label>
+            <select id="mode">
+              <option value="cli">CLI (sccli.exe - Recommended)</option>
+              <option value="gui">GUI (SendKeys Automation)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sophosPath">Sophos Installation Path</label>
+          <input type="text" id="sophosPath" value="C:\Program Files\Sophos\Connect">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mfaFormat">MFA Password Format</label>
+            <select id="mfaFormat">
+              <option value="combined">Combined: password+TOTP</option>
+              <option value="separate">Separate fields</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="attendanceUrl">Attendance Portal URL</label>
+            <input type="url" id="attendanceUrl" value="http://attendance/">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="deleteConfigBtn" class="btn btn-danger-outline flex-center gap-2">
+            🗑️ Wipe config
+          </button>
+          <div class="flex-end gap-2">
+            <button type="button" id="cancelSetupBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
