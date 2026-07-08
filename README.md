@@ -1,68 +1,81 @@
-# 🔐 Sophos VPN Auto-Connect
+# 🔐 Sophos VPN Auto-Connect (TypeScript)
 
-> Automate your daily Sophos VPN login + attendance portal with a single click.
+> Automate your daily Sophos VPN login + attendance portal with a single click. Now built with Node.js, TypeScript, and a premium Web Dashboard.
+
+---
 
 ## ✨ Features
 
-- **One-Click Connect** — Fills username, password, TOTP and connects to VPN
-- **Auto TOTP** — Generates 6-digit codes from your secret key (no authenticator app needed)
-- **Auto Browser** — Opens `http://attendance/` as soon as VPN connects
-- **Encrypted Storage** — Credentials stored with Fernet encryption, never in plaintext
-- **Dual Mode** — Works via CLI (`sccli.exe`) or GUI automation (`pyautogui`)
-- **Dark-Themed GUI** — Clean tkinter launcher with live TOTP display & activity log
+* **One-Click Connect** — Automatically fills username, password, generated TOTP, and connects to VPN.
+* **Auto TOTP** — Generates 6-digit codes on the fly using a 20-second interval (no authenticator app needed).
+* **Auto Browser** — Launches your default browser to `http://attendance/` as soon as the VPN connection is active.
+* **Encrypted Storage** — Stores credentials with Fernet encryption under `~/.sophos-auto/`. *Fully compatible with configurations created by the previous Python version.*
+* **Dual Mode** — Operates silently via Sophos CLI (`sccli.exe`) or automates input fields using a robust native PowerShell SendKeys runner (eliminating heavy compiled native dependencies).
+* **Premium Web Dashboard** — A beautiful, dark-themed responsive GUI showing status indicator, live-refreshing TOTP circular progress bar, dynamic console logs, and settings editor.
+
+---
 
 ## 📦 Quick Start
 
 ### Option 1: Double-Click (Recommended)
 
-1. **First time**: Double-click `setup.bat` to configure your credentials
-2. **Daily use**: Double-click `run.bat` to connect and open attendance
+1. **First-time configuration**: Double-click `setup.bat` to run the setup wizard and configure your credentials.
+2. **Daily use**: Double-click `run.bat` to start the local server and automatically launch the Web Dashboard in your default browser.
 
 ### Option 2: Command Line
 
 ```bash
 # 1. Install dependencies
-pip install -r requirements.txt
+npm install
 
-# 2. First-time setup (stores encrypted credentials)
-python main.py --setup
+# 2. Compile TypeScript
+npm run build
 
-# 3. Connect to VPN + open attendance
-python main.py
+# 3. First-time setup (interactive terminal menu)
+npm run cli -- --setup
 
-# 4. Launch the GUI
-python main.py --gui
+# 4. Launch the Web Dashboard GUI
+npm run prod-gui
 ```
+
+---
 
 ## 🛠️ CLI Reference
 
+You can execute commands directly from the terminal:
+
 | Command | Description |
 |---------|-------------|
-| `python main.py` | Connect VPN + open attendance |
-| `python main.py --setup` | Configure credentials |
-| `python main.py --disconnect` | Disconnect VPN |
-| `python main.py --status` | Check VPN connection status |
-| `python main.py --gui` | Launch the GUI |
-| `python main.py --no-browser` | Connect without opening browser |
+| `npm run cli` | Connect VPN + open attendance |
+| `npm run cli -- --setup` | Configure / overwrite credentials |
+| `npm run cli -- --disconnect` | Disconnect VPN (CLI mode only) |
+| `npm run cli -- --status` | Check VPN connection status |
+| `npm run cli -- --no-browser` | Connect without opening browser |
+| `npm run cli -- --gui` | Start web dashboard server without auto-opening browser |
+
+---
 
 ## 🔐 Security
 
-- Credentials are encrypted using `cryptography.fernet` (AES-128-CBC)
-- Encryption key is derived from your machine identity + PBKDF2
-- Key file is hidden on disk (`~/.sophos-auto/.key`)
-- **Never** stores passwords in plaintext
-- TOTP secret is stored encrypted — keep your machine secure
+* Credentials are encrypted using Node's native `crypto` module implementing standard **Fernet (AES-128-CBC)**.
+* Encryption key is derived from your machine identity (login user and computer name) using PBKDF2 hashing.
+* Key and data files are hidden on disk in your home directory (`~/.sophos-auto/`).
+* **Never** stores passwords or secrets in plaintext.
+
+---
 
 ## 📱 TOTP Secret
 
 During setup, you'll be asked for your **TOTP Base32 secret key**. This is the seed used to generate 6-digit codes — **not** the codes themselves.
 
 **How to find it:**
-- When you first set up TOTP on Sophos, you were given a QR code or a text key
-- The text key looks like: `JBSWY3DPEHPK3PXP`
-- If you only have a QR code, use a QR scanner to extract the `secret` parameter from the `otpauth://` URL
+* When you first set up TOTP on Sophos, you were given a QR code or a text key.
+* The text key looks like: `JBSWY3DPEHPK3PXP`.
+* If you only have a QR code, use a QR scanner to extract the `secret` parameter from the `otpauth://` URL.
 
 **If you don't have it**, leave the field blank during setup — you'll be prompted to enter the 6-digit code manually each time.
+
+---
 
 ## ⚙️ How It Works
 
@@ -70,29 +83,31 @@ During setup, you'll be asked for your **TOTP Base32 secret key**. This is the s
 Load Encrypted Config
         │
         ▼
-  Generate TOTP Code
+  Generate TOTP Code (otplib)
         │
         ▼
-  Connect Sophos VPN ──► CLI (sccli.exe)
-        │                    or
-        │               GUI Automation (pyautogui)
+  Connect Sophos VPN ───────► CLI (sccli.exe)
+        │                         or
+        │                    GUI Automation (PowerShell SendKeys)
         ▼
   Open http://attendance/
 ```
+
+---
 
 ## 🐛 Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
-| `sccli.exe` not found | Switch to GUI mode during setup |
-| TOTP code invalid | Check your Base32 secret; ensure system clock is accurate |
-| GUI automation misses fields | Try running as Administrator |
-| VPN connected but attendance won't load | Try `python main.py --no-browser` then open manually |
-| Config corrupted | Delete `~/.sophos-auto/` folder and run setup again |
+| `sccli.exe` not found | Switch to GUI mode during setup. |
+| TOTP code invalid | Check your Base32 secret; ensure your system clock is accurate. |
+| GUI automation misses fields | Avoid moving the mouse or switching windows during the brief automation sequence. |
+| Config corrupted | Wipe the config inside the GUI dashboard settings or delete the `~/.sophos-auto/` folder. |
+
+---
 
 ## 📋 Requirements
 
-- Python 3.10+
-- Windows 10/11
-- Sophos Connect VPN client installed
-- Required packages: `pyotp`, `cryptography`, `pyautogui`, `pyperclip`, `pygetwindow`
+* Node.js v18+ (tested on v22)
+* Windows 10/11
+* Sophos Connect VPN client installed
