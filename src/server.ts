@@ -163,7 +163,7 @@ app.listen(PORT, async () => {
   console.log(`=================================================`);
   
   try {
-    await open(`http://localhost:${PORT}`);
+    await open(`http://localhost:${PORT}?autoconnect=true`);
   } catch (e) {
     console.error('Failed to open browser automatically:', e);
   }

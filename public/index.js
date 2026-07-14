@@ -30,6 +30,10 @@ let totpRemaining = 0;
 let totpSecretConfigured = false;
 const CIRCUMFERENCE = 282.74; // 2 * pi * 45
 
+const urlParams = new URLSearchParams(window.location.search);
+const shouldAutoconnect = urlParams.get('autoconnect') === 'true';
+let hasAutoconnected = false;
+
 // Initialize progress circle
 countdownProgress.style.strokeDasharray = CIRCUMFERENCE;
 countdownProgress.style.strokeDashoffset = CIRCUMFERENCE;
@@ -56,6 +60,15 @@ async function fetchStatus() {
     
     // Update Connection State
     updateConnectionUI(data.connected);
+
+    // Auto-connect check
+    if (shouldAutoconnect && !hasAutoconnected) {
+      hasAutoconnected = true;
+      if (data.configured && !data.connected && !isBusy) {
+        logToTerminal('Auto-connecting as requested...', 'system');
+        startConnection();
+      }
+    }
     
     // Update Config Info
     if (data.configured) {
